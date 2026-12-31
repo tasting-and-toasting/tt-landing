@@ -195,9 +195,11 @@ body.toast .gift{opacity:0;pointer-events:none}
 #studio input,#studio textarea,#studio select{width:100%;min-height:48px;border-radius:12px;border:1px solid rgba(243,223,174,.35);background:rgba(255,255,255,.06);color:var(--cream);font-size:17px;padding:12px 14px;font-family:var(--sans)}
 #studio textarea{min-height:96px;resize:vertical}
 #studio .seg{display:flex;gap:8px}
-#studio .seg button{flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(243,223,174,.35);background:rgba(255,255,255,.04);cursor:pointer;font-size:16px}
+#studio .seg{flex-wrap:wrap}
+#studio .seg button{flex:1 1 auto;min-width:0;padding:0 10px;min-height:48px;border-radius:12px;border:1px solid rgba(243,223,174,.35);background:rgba(255,255,255,.04);cursor:pointer;font-size:16px}
 #studio .seg button[aria-pressed="true"]{background:var(--burgundy);border-color:var(--gold);color:var(--gold2)}
 #studio .note{font-size:13px;opacity:.7;margin-top:6px;line-height:1.4}
+#studio .note.warn{opacity:1;color:var(--gold2)}
 #studio .out{margin-top:22px;padding:16px;border-radius:16px;border:1px solid rgba(243,223,174,.35);background:rgba(0,0,0,.18)}
 #studio .out input{font-size:14px}
 #studio .row{justify-content:flex-start}
@@ -376,6 +378,17 @@ body.toast .gift{opacity:0;pointer-events:none}
           <button type="button" data-v="vy" aria-pressed="false"></button>
         </div>
       </div>
+      <div id="genderBox">
+        <label id="lGender"></label>
+        <div class="seg" role="group" aria-labelledby="lGender" id="segGender">
+          <button type="button" data-v="auto" aria-pressed="true"></button>
+          <button type="button" data-v="m" aria-pressed="false"></button>
+          <button type="button" data-v="f" aria-pressed="false"></button>
+          <button type="button" data-v="u" aria-pressed="false"></button>
+          <button type="button" data-v="pl" aria-pressed="false"></button>
+        </div>
+        <div class="note" id="gStatus" role="status"></div>
+      </div>
       <label for="stClosing" id="lClosing"></label>
       <input id="stClosing" maxlength="60">
       <label for="stSender" id="lSender"></label>
@@ -411,6 +424,7 @@ var FORCE_STUDIO = '0' === '1';
 var T = {
  ru:{
   friend:'Дорогой друг',
+  friends:{m:'Дорогой друг',f:'Дорогая подруга',u:'С наступающим',pl:'Дорогие друзья'},
   start:'Открыть новогодний сюрприз 🎄',
   left:function(n){return n===3?'три подарка':n===2?'осталось два':'остался один';},
   back:'К подаркам',
@@ -423,7 +437,7 @@ var T = {
   sender:{personal:'Максим Геллер',family:'Максим Геллер',business:'Максим Геллер, Tasting & Toasting'},
   replay:'Ещё раз', share:'Поделиться', shareText:'Tasting & Toasting · 2027', copied:'Ссылка скопирована',
   soundOn:'Выключить звук', soundOff:'Включить звук', backStudio:'← Студия',
-  ty:{
+  ty_m:{
    intro:['Прежде чем мы поднимем бокалы за новый год, хочу подарить тебе кое-что.','Под ёлкой три маленьких сюрприза. С какого начнём?'],
    hint:'Выбери любой подарок',
    gifts:['Пусть в новом году у тебя получится то, что давно откладывалось. Пусть хватит смелости начать что-то новое, а удача окажется рядом именно тогда, когда она особенно нужна.',
@@ -431,6 +445,33 @@ var T = {
           'Пусть в 2027 году будет хотя бы одно путешествие, о котором ты давно мечтал, одна безумная идея, которую ты решишь осуществить, и много дней, которые захочется прожить ещё раз.'],
    goat:['А меня забыли?','Я ещё даже не вступил в свои права, а уже пришёл пожелать тебе удачи!'],
    fin:['Я хочу пожелать тебе самого простого и самого важного: здоровья, душевного спокойствия, любви и хороших людей рядом.','Пусть будет меньше поводов переживать и больше поводов улыбаться.','Пусть всё, что не получилось в уходящем году, найдёт своё время в новом.','И пусть нам всегда будет за что поднять бокал и с кем его разделить.']
+  },
+  ty_f:{
+   intro:['Прежде чем мы поднимем бокалы за новый год, хочу подарить тебе кое-что.','Под ёлкой три маленьких сюрприза. С какого начнём?'],
+   hint:'Выбери любой подарок',
+   gifts:['Пусть в новом году у тебя получится то, что давно откладывалось. Пусть хватит смелости начать что-то новое, а удача окажется рядом именно тогда, когда она особенно нужна.',
+          'Желаю тебе и твоим близким здоровья. Пусть будет больше времени друг для друга, долгих разговоров, неожиданных встреч и вечеров, когда совсем не хочется смотреть на часы.',
+          'Пусть в 2027 году будет хотя бы одно путешествие, о котором ты давно мечтала, одна безумная идея, которую ты решишь осуществить, и много дней, которые захочется прожить ещё раз.'],
+   goat:['А меня забыли?','Я ещё даже не вступил в свои права, а уже пришёл пожелать тебе удачи!'],
+   fin:['Я хочу пожелать тебе самого простого и самого важного: здоровья, душевного спокойствия, любви и хороших людей рядом.','Пусть будет меньше поводов переживать и больше поводов улыбаться.','Пусть всё, что не получилось в уходящем году, найдёт своё время в новом.','И пусть нам всегда будет за что поднять бокал и с кем его разделить.']
+  },
+  ty_u:{
+   intro:['Прежде чем мы поднимем бокалы за новый год, хочу подарить тебе кое-что.','Под ёлкой три маленьких сюрприза. С какого начнём?'],
+   hint:'Выбери любой подарок',
+   gifts:['Пусть в новом году у тебя получится то, что давно откладывалось. Пусть хватит смелости начать что-то новое, а удача окажется рядом именно тогда, когда она особенно нужна.',
+          'Желаю тебе и твоим близким здоровья. Пусть будет больше времени друг для друга, долгих разговоров, неожиданных встреч и вечеров, когда совсем не хочется смотреть на часы.',
+          'Пусть в 2027 году будет хотя бы одно путешествие, о котором ты давно мечтаешь, одна безумная идея, которую ты решишь осуществить, и много дней, которые захочется прожить ещё раз.'],
+   goat:['А меня забыли?','Я ещё даже не вступил в свои права, а уже пришёл пожелать тебе удачи!'],
+   fin:['Я хочу пожелать тебе самого простого и самого важного: здоровья, душевного спокойствия, любви и хороших людей рядом.','Пусть будет меньше поводов переживать и больше поводов улыбаться.','Пусть всё, что не получилось в уходящем году, найдёт своё время в новом.','И пусть нам всегда будет за что поднять бокал и с кем его разделить.']
+  },
+  pl:{
+   intro:['Прежде чем мы поднимем бокалы за новый год, хочу подарить вам кое-что.','Под ёлкой три маленьких сюрприза. С какого начнём?'],
+   hint:'Выберите любой подарок',
+   gifts:['Пусть в новом году у вас получится то, что давно откладывалось. Пусть хватит смелости начать что-то новое, а удача окажется рядом именно тогда, когда она особенно нужна.',
+          'Желаю вам и вашим близким здоровья. Пусть будет больше времени друг для друга, долгих разговоров, неожиданных встреч и вечеров, когда совсем не хочется смотреть на часы.',
+          'Пусть в 2027 году будет хотя бы одно путешествие, о котором вы давно мечтали, одна безумная идея, которую вы решите осуществить, и много дней, которые захочется прожить ещё раз.'],
+   goat:['А меня забыли?','Я ещё даже не вступил в свои права, а уже пришёл пожелать вам удачи!'],
+   fin:['Я хочу пожелать вам самого простого и самого важного: здоровья, душевного спокойствия, любви и хороших людей рядом.','Пусть будет меньше поводов переживать и больше поводов улыбаться.','Пусть всё, что не получилось в уходящем году, найдёт своё время в новом.','И пусть нам всегда будет за что поднять бокал и с кем его разделить.']
   },
   vy:{
    intro:['Прежде чем мы поднимем бокалы за новый год, хочу подарить Вам кое-что.','Под ёлкой три маленьких сюрприза. С какого начнём?'],
@@ -441,10 +482,11 @@ var T = {
    goat:['А меня забыли?','Я ещё даже не вступил в свои права, а уже пришёл пожелать Вам удачи!'],
    fin:['Я хочу пожелать Вам самого простого и самого важного: здоровья, душевного спокойствия, любви и хороших людей рядом.','Пусть будет меньше поводов переживать и больше поводов улыбаться.','Пусть всё, что не получилось в уходящем году, найдёт своё время в новом.','И пусть нам всегда будет за что поднять бокал и с кем его разделить.']
   },
-  st:{sub:'Личное поздравление: имя, язык, тон и подпись. Ссылка готова сразу.',name:'Имя получателя',lang:'Язык поздравления',preset:'Тон',presets:{personal:'Личное',family:'Семейное',business:'Деловое'},addr:'Обращение',addrs:{ty:'на «ты»',vy:'на «Вы»'},closing:'Завершающая фраза',sender:'Подпись',msg:'Личное послание (необязательно)',gen:'Создать ссылку',link:'Личная ссылка',copy:'Копировать',prev:'Посмотреть',share:'Отправить',another:'Новое поздравление',privacy:'Имя и текст хранятся только в самой ссылке, после знака #. На сервер они не уходят и в журналы не попадают. Ссылка обновляется при каждом изменении полей.',needName:'Введите имя получателя'}
+  st:{sub:'Личное поздравление: имя, язык, тон и подпись. Ссылка готова сразу.',name:'Имя получателя',lang:'Язык поздравления',preset:'Тон',presets:{personal:'Личное',family:'Семейное',business:'Деловое'},addr:'Обращение',addrs:{ty:'на «ты»',vy:'на «Вы»'},gender:'Род',genders:{auto:'Авто',m:'Мужской',f:'Женский',u:'Универсальный',pl:'Семье'},gstat:{dict:'Определено по имени: ',patronymic:'Определено по отчеству: ',plural:'Определено: поздравление нескольким людям',ambiguous:'Имя может быть и мужским, и женским. Выберите род вручную, пока стоит универсальная форма.',unknown:'Имя не найдено в словаре. Выберите род вручную, пока стоит универсальная форма.',empty:''},gname:{m:'мужской',f:'женский',pl:'несколько человек'},closing:'Завершающая фраза',sender:'Подпись',msg:'Личное послание (необязательно)',gen:'Создать ссылку',link:'Личная ссылка',copy:'Копировать',prev:'Посмотреть',share:'Отправить',another:'Новое поздравление',privacy:'Имя и текст хранятся только в самой ссылке, после знака #. На сервер они не уходят и в журналы не попадают. Ссылка обновляется при каждом изменении полей.',needName:'Введите имя получателя'}
  },
  en:{
   friend:'Dear friend',
+  friends:{m:'Dear friend',f:'Dear friend',u:'Dear friend',pl:'Dear friends'},
   start:'Open your New Year surprise 🎄',
   left:function(n){return n===3?'three gifts':n===2?'two left':'one left';},
   back:'Back to the gifts',
@@ -466,12 +508,57 @@ var T = {
    goat:['What about me?','My year hasn\u2019t even officially started, and I\u2019m already here to wish you good luck!'],
    fin:['I hope 2027 brings you good health, peace of mind, and plenty of time with the people you love.','More laughter. Less worrying. More evenings you wish would never end.','And whatever didn\u2019t quite work out this past year, I hope the new one gives you another chance.','Here\u2019s to good company, new memories, and always having something worth raising a glass to.','Wishing you and your loved ones a wonderful year ahead.']
   },
-  st:{sub:'A personal greeting: name, language, tone and signature. The link is ready at once.',name:'Recipient name',lang:'Greeting language',preset:'Tone',presets:{personal:'Personal',family:'Family',business:'Business'},addr:'Address',addrs:{ty:'informal',vy:'formal'},closing:'Closing line',sender:'Signature',msg:'Personal message (optional)',gen:'Create link',link:'Personal link',copy:'Copy',prev:'Preview',share:'Send',another:'New greeting',privacy:'The name and text live only inside the link, after the # sign. They are never sent to the server and never reach any logs. The link updates whenever you change a field.',needName:'Enter the recipient name'}
+  st:{sub:'A personal greeting: name, language, tone and signature. The link is ready at once.',name:'Recipient name',lang:'Greeting language',preset:'Tone',presets:{personal:'Personal',family:'Family',business:'Business'},addr:'Address',addrs:{ty:'informal',vy:'formal'},gender:'Gender',genders:{auto:'Auto',m:'Male',f:'Female',u:'Neutral',pl:'Family'},gstat:{dict:'',patronymic:'',plural:'',ambiguous:'',unknown:'',empty:''},gname:{m:'',f:'',pl:''},closing:'Closing line',sender:'Signature',msg:'Personal message (optional)',gen:'Create link',link:'Personal link',copy:'Copy',prev:'Preview',share:'Send',another:'New greeting',privacy:'The name and text live only inside the link, after the # sign. They are never sent to the server and never reach any logs. The link updates whenever you change a field.',needName:'Enter the recipient name'}
  }
 };
 T.en.vy=T.en.ty;
 var PRESETS=['personal','family','business'];
-function V(){ return T[S.lang][S.addr==='vy'?'vy':'ty']; }
+function V(){
+  if(S.lang!=='ru') return T.en.ty;
+  if(S.gender==='pl') return T.ru.pl;
+  if(S.addr==='vy') return T.ru.vy;
+  return T.ru['ty_'+(S.gender==='m'||S.gender==='f'?S.gender:'u')];   /* no or unknown gender: universal wording */
+}
+
+/* ---------- local name dictionary: grammatical gender guess for Russian greetings (no network) ---------- */
+var NAMES=(function(){
+  function L(s){ return s.split(' '); }
+  var M=L('александр саша саня шура алекс алексей лёша леша алёша алеша андрей андрюша анатолий толя антон антоша аркадий арсений арсен артём артем тёма тема артур богдан борис боря вадим валентин валерий валера василий вася вениамин веня виктор витя виталий виталик владимир вова володя владислав влад владик всеволод сева вячеслав гавриил геннадий гена георгий гоша жора герман глеб григорий гриша давид даниил данила даня денис дима дмитрий евгений егор елисей ефим захар иван ваня игнат игорь илья илюша иннокентий кеша иосиф кирилл киря константин костя лев лёва лева леонид лёня леня макар максим макс марк матвей михаил миша мирон назар никита никитос николай коля олег павел паша пётр петр петя платон прохор роберт родион роман рома ростислав руслан савва святослав семён семен сёма сема сергей серёжа сережа станислав стас степан стёпа степа тарас тимофей тимур тимоша трофим фёдор федор федя феликс филипп эдуард эдик эльдар эмиль юлиан юрий юра ян ярослав яша яков'+
+    ' aleksandr alexander aleksei alexey alexei andrei andrey anton artem artyom boris dmitry dmitri denis egor yegor evgeny evgeniy fedor fyodor gleb grigory igor ilya ivan kirill konstantin lev maksim maxim mikhail nikita nikolai nikolay oleg pavel petr pyotr roman ruslan sergei sergey stanislav stepan timur vadim valery vasily viktor vitaly vladimir vladislav yaroslav yuri yury vova misha kolya dima petya vanya'+
+    ' michael mike mikey john johnny jack james jim jimmy william will bill billy robert rob bob bobby david dave richard rick thomas tom tommy charles charlie daniel dan danny matthew matt anthony tony mark paul steven steve andrew andy joshua josh kevin brian george edward ed ted ronald timothy tim jason jeffrey jeff ryan jacob gary nicholas nick eric jonathan stephen larry justin scott brandon benjamin ben samuel sam frank gregory greg raymond patrick peter harry henry oliver noah liam lucas ethan leo louis luis carlos juan jose pedro miguel antonio diego pablo marco luca giovanni giuseppe francesco pierre jean jacques hans klaus stefan stephan thomas tomas jan piotr pawel ahmed mohammed muhammad ali omar hassan david moshe yosef');
+  var F=L('александра анастасия настя ася алина алиса алла алёна алена ангелина анна аня анюта антонина тоня валентина варвара варя василиса вера вероника ника виктория вика галина галя дарья даша диана ева евгения евдокия екатерина катя катюша елена лена алёнушка елизавета лиза жанна зинаида зина зоя злата инна ирина ира карина кира клавдия кристина ксения ксюша лариса лара лидия лида любовь люба людмила люда маргарита рита марина мария маша маруся милана мила надежда надя наталья наталия наташа нина нонна оксана олеся ольга оля полина поля раиса рая регина светлана света софия софья соня станислава стефания таисия тамара татьяна таня ульяна уля фаина эвелина элеонора эльвира эмилия юлия юля яна ярослава'+
+    ' anna anya anastasia nastya alina alisa alena alyona daria darya dasha ekaterina katya katerina elena lena elizaveta liza irina ira ksenia kseniya marina maria masha natalia natalya natasha olga olya polina svetlana sveta sofia sofya sonya tatiana tatyana tanya yulia yuliya julia yana valentina viktoria vera nadezhda nadya galina lyudmila lyuda'+
+    ' mary maria marie emma olivia ava sophia sophie isabella mia charlotte amelia harper evelyn abigail emily elizabeth liz lizzy beth betty ella grace chloe victoria lily hannah natalie zoe nora sarah sara jessica jennifer jenny linda patricia barbara susan karen nancy lisa margaret maggie sandra ashley kimberly donna michelle laura rachel rebecca helen anne ann julie juliet catherine kate katie claire alice lucy amy megan diana monica nicole stephanie angela teresa rose ruby giulia francesca chiara elena sofia lucia carmen ana isabel mariana fatima aisha leila');
+  /* ambiguous: ask, never assume masculine */
+  var A=L('саша женя валя шура слава ника стася тоша сима мика alex sasha zhenya valya jordan taylor morgan casey jamie riley robin sam chris pat kim lee jesse drew avery quinn charlie frankie alexis');
+  var m={},f={},a={};
+  M.forEach(function(x){m[x]=1;}); F.forEach(function(x){f[x]=1;}); A.forEach(function(x){a[x]=1;});
+  function norm(s){ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я\- ]/g,' ').replace(/\s+/g,' ').trim(); }
+  function one(w){
+    var k=w;
+    if(a[k]) return 'amb';
+    var mm=m[k]||m[w.replace(/е/g,'ё')], ff=f[k]||f[w.replace(/е/g,'ё')];
+    if(mm&&!ff) return 'm'; if(ff&&!mm) return 'f'; if(mm&&ff) return 'amb';
+    return '';
+  }
+  return {
+    /* returns {g:'m'|'f'|'pl'|'', why:'dict'|'patronymic'|'plural'|'ambiguous'|'unknown'} */
+    guess:function(name){
+      var s=norm(name); if(!s) return {g:'',why:'unknown'};
+      if(/^(семья|семье|семейство|дорогие|друзья|коллеги|родные|family|friends|team|the)(\s|$)/.test(s) || /\s(и|and|&)\s/.test(' '+s+' ')) return {g:'pl',why:'plural'};
+      var w=s.split(' ');
+      for(var i=1;i<w.length;i++){ if(/(овна|евна|ична|инична)$/.test(w[i])) return {g:'f',why:'patronymic'}; if(/(ович|евич|ич)$/.test(w[i])) return {g:'m',why:'patronymic'}; }
+      var parts=w[0].split('-'), res=[];
+      for(var j=0;j<parts.length;j++){ var r=one(parts[j]); if(r) res.push(r); }
+      if(!res.length) return {g:'',why:'unknown'};
+      if(res.indexOf('amb')>=0 && res.filter(function(x){return x!=='amb';}).length===0) return {g:'',why:'ambiguous'};
+      var c=res.filter(function(x){return x!=='amb';});
+      if(c.every(function(x){return x===c[0];})) return {g:c[0],why:'dict'};
+      return {g:'',why:'ambiguous'};
+    }
+  };
+})();
+window.__names=NAMES;
 
 /* ---------- safe input ---------- */
 var CTRL = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/g;
@@ -497,6 +584,7 @@ function parseFragment(h){
   var v = p.get('v'); out.preset = PRESETS.indexOf(v)>=0?v:'';
   var ad = p.get('a'); out.addr = (ad==='ty'||ad==='vy')?ad:'';
   out.closing = clean(p.get('c'),60,false);
+  var gg = p.get('g'); out.gender = (gg==='m'||gg==='f'||gg==='u'||gg==='pl')?gg:'';
   out.preview = p.get('p')==='1';
   return out;
 }
@@ -505,6 +593,7 @@ function buildFragment(o){
   p.set('n',o.name); p.set('l',o.lang);
   if(o.preset && o.preset!=='personal') p.set('v',o.preset);
   if(o.addr) p.set('a',o.addr);
+  if(o.gender) p.set('g',o.gender);
   if(o.closing) p.set('c',o.closing);
   if(o.sender) p.set('s',o.sender);
   if(o.msg) p.set('m',o.msg);
@@ -515,7 +604,7 @@ window.__ny = {clean:clean,parseFragment:parseFragment,buildFragment:buildFragme
 /* ---------- state ---------- */
 var $ = function(id){return document.getElementById(id);};
 var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-var S = {lang:'ru',name:'',sender:'',msg:'',preset:'personal',addr:'ty',closing:'',opened:[false,false,false],sound:false,phase:'intro',preview:false};
+var S = {lang:'ru',name:'',sender:'',msg:'',preset:'personal',addr:'ty',closing:'',gender:'u',opened:[false,false,false],sound:false,phase:'intro',preview:false};
 
 function detectLang(){
   if(DEFAULT_LANG==='ru'||DEFAULT_LANG==='en') return DEFAULT_LANG;
@@ -546,7 +635,7 @@ function render(){
   var t=T[S.lang], v=V();
   document.documentElement.lang=S.lang;
   document.title = 'Tasting & Toasting · 2027';
-  setText('nameEl', (S.name||t.friend)+'!');
+  setText('nameEl', (S.name||t.friends[S.gender]||t.friend)+'!');
   var it=$('introText'); it.textContent='';
   v.intro.forEach(function(line){ var p=document.createElement('span'); p.style.display='block'; p.style.marginTop='.45em'; p.textContent=line; it.appendChild(p); });
   setText('startBtn', t.start);
@@ -885,7 +974,7 @@ function scenery(){
 
 /* ---------- studio ---------- */
 function studio(f){
-  var st={lang:f.lang||detectLang(), preset:'personal', addr:'ty', addrTouched:false};
+  var st={lang:f.lang||detectLang(), preset:'personal', addr:'ty', addrTouched:false, gmode:'auto'};
   S.lang=st.lang;
   $('world').style.display='none'; $('fx').style.display='none'; $('controls').style.display='none';
   ['intro','hint'].forEach(function(id){ $(id).classList.add('hidden'); });
@@ -899,6 +988,10 @@ function studio(f){
     Array.prototype.forEach.call($('segPreset').querySelectorAll('button'),function(b){ b.textContent=t.presets[b.dataset.v]; });
     Array.prototype.forEach.call($('segAddr').querySelectorAll('button'),function(b){ b.textContent=T.ru.st.addrs[b.dataset.v]; });
     $('addrBox').style.display = st.lang==='ru'?'':'none';
+    $('genderBox').style.display = st.lang==='ru'?'':'none';
+    setText('lGender',t.gender);
+    Array.prototype.forEach.call($('segGender').querySelectorAll('button'),function(b){ b.textContent=T.ru.st.genders[b.dataset.v]; });
+    seg('segGender',st.gmode); gstatus();
     $('stClosing').placeholder = L.closing[st.preset];
     $('stSender').placeholder = L.sender[st.preset];
     $('stName').placeholder = st.lang==='ru'?'Например: Анна-Мария':'For example: Mary-Jane';
@@ -908,6 +1001,18 @@ function studio(f){
   bind('segLang','lang');
   bind('segPreset','preset',function(){ if(!st.addrTouched) st.addr = st.preset==='business'?'vy':'ty'; });
   bind('segAddr','addr',function(){ st.addrTouched=true; });
+  bind('segGender','gmode');
+  /* resolved grammatical gender for the link: manual choice, or dictionary guess; unknown/ambiguous -> universal, never masculine */
+  function gres(){ if(st.gmode!=='auto') return {g:st.gmode,why:'manual'}; var r=NAMES.guess($('stName').value); return {g:r.g||'u',why:r.why}; }
+  function gstatus(){
+    var el=$('gStatus'); if(!el) return; var t=T.ru.st;
+    if(st.lang!=='ru'||st.gmode!=='auto'||!clean($('stName').value,60,false)){ el.textContent=''; el.classList.remove('warn'); return; }
+    var r=NAMES.guess($('stName').value);
+    if(r.why==='dict'||r.why==='patronymic'){ el.textContent=t.gstat[r.why]+t.gname[r.g]; el.classList.remove('warn'); }
+    else if(r.why==='plural'){ el.textContent=t.gstat.plural; el.classList.remove('warn'); }
+    else { el.textContent=t.gstat[r.why]; el.classList.add('warn'); }
+  }
+  $('stName').addEventListener('input',gstatus);
   txt();
   if(!navigator.share) $('shareLinkBtn').style.display='none';
   function base(l){
@@ -919,7 +1024,7 @@ function studio(f){
   function build(){
     var name=clean($('stName').value,60,false);
     if(!name) return null;
-    return base(st.lang)+buildFragment({name:name,lang:st.lang,preset:st.preset,addr:st.lang==='ru'?st.addr:'',
+    return base(st.lang)+buildFragment({name:name,lang:st.lang,preset:st.preset,addr:st.lang==='ru'?st.addr:'',gender:st.lang==='ru'?gres().g:'',
       closing:clean($('stClosing').value,60,false),sender:clean($('stSender').value,80,false),msg:clean($('stMsg').value,400,true)});
   }
   /* the shown link always equals the current fields: no stale recipient can be copied or sent (F08) */
@@ -944,13 +1049,13 @@ function studio(f){
     greeting(f2, true);
   });
   $('shareLinkBtn').addEventListener('click',function(){ var l=gen(); if(l&&navigator.share) navigator.share({title:'Tasting & Toasting · 2027',url:l}).catch(function(e){ if(!e||e.name!=='AbortError') copy(l,T[st.lang].copied); }); });
-  $('anotherBtn').addEventListener('click',function(){ $('stForm').reset(); st.addrTouched=false; st.preset='personal'; st.addr='ty'; txt(); $('stOut').classList.add('hidden'); $('stLink').value=''; $('stName').focus(); });
+  $('anotherBtn').addEventListener('click',function(){ $('stForm').reset(); st.addrTouched=false; st.preset='personal'; st.addr='ty'; st.gmode='auto'; txt(); $('stOut').classList.add('hidden'); $('stLink').value=''; $('stName').focus(); });
 }
 
 /* ---------- boot ---------- */
 function greeting(f, fromStudio){
   S.lang=f.lang||detectLang(); S.name=f.name; S.sender=f.sender; S.msg=f.msg; S.preview=f.preview;
-  S.preset=f.preset||'personal'; S.addr=(S.lang==='ru')?(f.addr||(S.preset==='business'?'vy':'ty')):'ty'; S.closing=f.closing;
+  S.preset=f.preset||'personal'; S.addr=(S.lang==='ru')?(f.addr||(S.preset==='business'?'vy':'ty')):'ty'; S.closing=f.closing; S.gender=f.gender||'u';
   S.phase='intro'; S.opened=[false,false,false];
   if(!$('stars').childElementCount) scenery();
   render();
