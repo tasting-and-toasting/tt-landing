@@ -70,8 +70,11 @@ body.clinked #clink{animation:clink 1.2s ease-out forwards}
 
 /* gifts */
 .gifts{position:absolute;left:0;right:0;bottom:max(2.5vh,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;gap:min(6vw,56px);pointer-events:none}
-.gift{position:relative;width:min(24vw,15vh,150px);aspect-ratio:1/1.05;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;
-  transform:translateY(0);transition:transform .35s, filter .35s, opacity .6s;min-width:64px;min-height:64px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.gift{position:relative;width:min(26vw,16.5vh,160px);aspect-ratio:1/1.05;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;
+  transform:translateY(0);transition:transform .35s, filter .35s, opacity .6s;min-width:64px;min-height:64px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(240,199,94,.35))}
+.ghalo{animation:ghalo 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ghalo{0%,100%{opacity:.7}50%{opacity:1}}
+.gift.opened .ghalo{display:none}
 .gift svg{width:100%;height:100%;overflow:visible}
 .gift:hover,.gift:focus-visible{transform:translateY(-6%) scale(1.04);filter:drop-shadow(0 0 18px rgba(243,223,174,.55))}
 .gift:focus-visible{outline:2px solid var(--gold2);outline-offset:6px;border-radius:8px}
@@ -388,6 +391,7 @@ body.toast .gift{opacity:0;pointer-events:none}
           <button type="button" data-v="pl" aria-pressed="false"></button>
         </div>
         <div class="note" id="gStatus" role="status"></div>
+        <div class="note" id="gEnNote">In English the greeting is gender-neutral: no choice needed. Switch to Русский to choose male, female, neutral or family wording.</div>
       </div>
       <label for="stClosing" id="lClosing"></label>
       <input id="stClosing" maxlength="60">
@@ -605,7 +609,7 @@ window.__ny = {clean:clean,parseFragment:parseFragment,buildFragment:buildFragme
 /* ---------- state ---------- */
 var $ = function(id){return document.getElementById(id);};
 var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-var S = {lang:'ru',name:'',sender:'',msg:'',preset:'personal',addr:'ty',closing:'',gender:'u',opened:[false,false,false],sound:false,phase:'intro',preview:false};
+var S = {soundIntent:true,lang:'ru',name:'',sender:'',msg:'',preset:'personal',addr:'ty',closing:'',gender:'u',opened:[false,false,false],sound:false,phase:'intro',preview:false};
 
 function detectLang(){
   if(DEFAULT_LANG==='ru'||DEFAULT_LANG==='en') return DEFAULT_LANG;
@@ -665,15 +669,24 @@ function updateHint(){
 }
 
 /* ---------- gifts ---------- */
-var GIFT_COLORS=[['#7a1f35','#5a1426','#e7c983'],['#1f6b52','#145040','#f3dfae'],['#1c2f63','#13224a','#d9b46a']];
-function giftSVG(c){
-  return '<svg viewBox="0 0 120 126" aria-hidden="true">'+
-   '<rect x="12" y="52" width="96" height="70" rx="6" fill="'+c[0]+'"/>'+
-   '<rect x="12" y="52" width="96" height="70" rx="6" fill="#000" opacity=".12"/>'+
-   '<rect x="54" y="52" width="12" height="70" fill="'+c[2]+'"/>'+
-   '<g class="lid"><rect x="6" y="36" width="108" height="20" rx="5" fill="'+c[1]+'"/>'+
-   '<rect x="54" y="36" width="12" height="20" fill="'+c[2]+'"/>'+
-   '<path d="M60 36 C44 14 26 20 34 32 C38 37 50 37 60 36Z M60 36 C76 14 94 20 86 32 C82 37 70 37 60 36Z" fill="'+c[2]+'"/></g>'+
+var GIFT_COLORS=[['#a32a47','#7d1d36'],['#24875f','#17644a'],['#3156b0','#22408a']];
+function giftSVG(c,i){
+  var g='gg'+i;
+  return '<svg viewBox="0 0 120 126" aria-hidden="true"><defs>'+
+   '<linearGradient id="'+g+'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f0c75e"/><stop offset="1" stop-color="#b8862c"/></linearGradient>'+
+   '<radialGradient id="'+g+'h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd978" stop-opacity=".55"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="'+g+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'+
+   '<ellipse class="ghalo" cx="60" cy="96" rx="62" ry="40" fill="url(#'+g+'h)"/>'+
+   '<rect x="12" y="52" width="96" height="70" rx="6" fill="url(#'+g+'b)" stroke="#f0c75e" stroke-width="2"/>'+
+   '<rect x="18" y="56" width="8" height="62" rx="3" fill="#fff" opacity=".10"/>'+
+   '<rect x="52" y="52" width="16" height="70" fill="url(#'+g+'r)"/>'+
+   '<rect x="12" y="78" width="96" height="12" fill="url(#'+g+'r)" opacity=".95"/>'+
+   '<g class="lid"><rect x="6" y="36" width="108" height="20" rx="5" fill="'+c[1]+'" stroke="#f0c75e" stroke-width="2"/>'+
+   '<rect x="52" y="36" width="16" height="20" fill="url(#'+g+'r)"/>'+
+   '<path d="M60 37 C42 8 18 16 28 32 C34 41 50 40 60 37Z M60 37 C78 8 102 16 92 32 C86 41 70 40 60 37Z" fill="url(#'+g+'r)" stroke="#fff3c4" stroke-width="1.2"/>'+
+   '<path d="M56 38 l-10 18 M64 38 l10 18" stroke="url(#'+g+'r)" stroke-width="6" stroke-linecap="round"/>'+
+   '<circle cx="60" cy="37" r="6.5" fill="#f6d27a" stroke="#fff3c4" stroke-width="1.2"/>'+
+   '<path d="M38 22 q6 -6 12 2" stroke="#fffbe8" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/></g>'+
    '<g class="check"><circle cx="100" cy="112" r="12" fill="#f3dfae"/><path d="M94 112 l4 4 8 -9" stroke="#13224a" stroke-width="3" fill="none" stroke-linecap="round"/></g>'+
    '</svg>';
 }
@@ -682,7 +695,7 @@ function buildGifts(){
   if(!box.childElementCount){
     for(var i=0;i<3;i++){
       var b=document.createElement('button'); b.type='button'; b.className='gift closed'; b.id='g'+(i+1); b.dataset.i=i;
-      b.innerHTML=giftSVG(GIFT_COLORS[i]);
+      b.innerHTML=giftSVG(GIFT_COLORS[i],i);
       b.addEventListener('click',onGift);
       box.appendChild(b);
     }
@@ -829,7 +842,7 @@ function start(){
   document.body.classList.add('started');
   $('intro').classList.add('hidden');
   setTimeout(function(){ $('hint').classList.remove('hidden'); }, 500);
-  AU.enable(true); updateSoundBtn(); AU.lights();
+  if(S.soundIntent) AU.enable(true); updateSoundBtn(); AU.lights();
   FX.gold(true);
 }
 function toast(msg){
@@ -905,7 +918,7 @@ var AU=(function(){
   };
 })();
 function updateSoundBtn(){
-  var t=T[S.lang], b=$('soundBtn'), onx=AU.isOn();
+  var t=T[S.lang], b=$('soundBtn'), onx=AU.isOn() || (S.phase==='intro' && S.soundIntent);  /* before the first tap: shows the intended state */
   b.setAttribute('aria-pressed', onx?'true':'false');
   b.setAttribute('aria-label', onx? t.soundOn : t.soundOff);
   setText('soundLbl', onx? t.soundOn : t.soundOff);
@@ -975,7 +988,7 @@ function scenery(){
 
 /* ---------- studio ---------- */
 function studio(f){
-  var st={lang:f.lang||detectLang(), preset:'personal', addr:'ty', addrTouched:false, gmode:'auto'};
+  var st={lang:f.lang||'ru', preset:'personal', addr:'ty', addrTouched:false, gmode:'auto'};
   S.lang=st.lang;
   $('world').style.display='none'; $('fx').style.display='none'; $('controls').style.display='none';
   ['intro','hint'].forEach(function(id){ $(id).classList.add('hidden'); });
@@ -989,7 +1002,9 @@ function studio(f){
     Array.prototype.forEach.call($('segPreset').querySelectorAll('button'),function(b){ b.textContent=t.presets[b.dataset.v]; });
     Array.prototype.forEach.call($('segAddr').querySelectorAll('button'),function(b){ b.textContent=T.ru.st.addrs[b.dataset.v]; });
     $('addrBox').style.display = st.lang==='ru'?'':'none';
-    $('genderBox').style.display = st.lang==='ru'?'':'none';
+    $('genderBox').style.display = '';
+    $('segGender').style.display = st.lang==='ru'?'':'none';
+    $('gEnNote').style.display = st.lang==='ru'?'none':'';
     setText('lGender',t.gender);
     Array.prototype.forEach.call($('segGender').querySelectorAll('button'),function(b){ b.textContent=T.ru.st.genders[b.dataset.v]; });
     seg('segGender',st.gmode); gstatus();
@@ -1078,7 +1093,16 @@ function wire(){
   $('toastBtn').addEventListener('click',doToast);
   $('replayBtn').addEventListener('click',replay);
   $('shareBtn').addEventListener('click',share);
-  $('soundBtn').addEventListener('click',function(){ AU.enable(!AU.isOn()); updateSoundBtn(); });
+  $('soundBtn').addEventListener('click',function(e){
+    if(S.phase==='intro'){ e.stopPropagation(); S.soundIntent=!S.soundIntent; if(!S.soundIntent) AU.enable(false); updateSoundBtn(); return; }
+    AU.enable(!AU.isOn()); S.soundIntent=AU.isOn(); updateSoundBtn(); });
+  /* browsers allow sound only after a tap: the very first touch anywhere starts the music */
+  var firstTouch=function(e){
+    if(e.target && e.target.closest && e.target.closest('#soundBtn')) return;
+    document.removeEventListener('pointerdown',firstTouch,true); document.removeEventListener('keydown',firstTouch,true);
+    if(S.soundIntent && !AU.isOn()){ AU.enable(true); updateSoundBtn(); }
+  };
+  document.addEventListener('pointerdown',firstTouch,true); document.addEventListener('keydown',firstTouch,true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape' && S.phase==='reveal') closeGift();
     if(e.key==='Tab' && (S.phase==='reveal'||S.phase==='goat')){ e.preventDefault(); $(S.phase==='reveal'?'backBtn':'toastBtn').focus(); }
