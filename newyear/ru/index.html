@@ -419,6 +419,7 @@ body.toast .gift{opacity:0;pointer-events:none}
 'use strict';
 var DEFAULT_LANG = 'ru';
 var FORCE_STUDIO = '0' === '1';
+var PUBLIC_BASE = '__PUBLIC_BASE__'.indexOf('__')===0 ? '' : '__PUBLIC_BASE__';  /* studio only: where personal links point */
 
 /* ---------- copy: Master CTO FINAL editorial text, verbatim; formal RU address and closings by CTO-09 ---------- */
 var T = {
@@ -613,7 +614,7 @@ function detectLang(){
   var n=(navigator.language||'ru').toLowerCase();
   return n.indexOf('ru')===0||n.indexOf('be')===0||n.indexOf('uk')===0||n.indexOf('kk')===0 ? 'ru':'en';
 }
-function isStudio(f){ return FORCE_STUDIO || f.studio || /\/studio\/?$/.test(location.pathname); }
+function isStudio(f){ return FORCE_STUDIO; }   /* public greeting pages never open the studio */
 
 /* ---------- text fit: shrink, never split a word ---------- */
 function fitName(){
@@ -1016,6 +1017,7 @@ function studio(f){
   txt();
   if(!navigator.share) $('shareLinkBtn').style.display='none';
   function base(l){
+    if(PUBLIC_BASE) return PUBLIC_BASE+'/'+l;
     var p=location.pathname;
     if(/\/studio\/?$/.test(p)) p=p.replace(/\/studio\/?$/,'/'+l);
     else if(/\/(ru|en)\/?$/.test(p)) p=p.replace(/\/(ru|en)\/?$/,'/'+l);
@@ -1061,7 +1063,7 @@ function greeting(f, fromStudio){
   render();
   if(S.preview){ var b=$('backstudio'); b.classList.remove('hidden'); b.onclick=function(){
     if(fromStudio){ location.reload(); return; }
-    var p=location.pathname.replace(/\/(ru|en)\/?$/,'/studio/'); if(p===location.pathname){ location.hash='studio'; location.reload(); } else location.href=p; }; }
+    if(history.length>1) history.back(); else b.classList.add('hidden'); }; }
   if(!greeting.wired){ greeting.wired=true; wire(); }
   setTimeout(function(){ $('startBtn').focus({preventScroll:true}); },200);
 }
